@@ -43,3 +43,7 @@ lib*.pc
 /Release/
 /tmp_install/
 /portlock/
+logfile
+gmake.out
+gmake_install.out
+logfile
