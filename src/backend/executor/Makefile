@@ -13,6 +13,7 @@ top_builddir = ../../..
 include $(top_builddir)/src/Makefile.global
 
 OBJS = \
+	autoindex.o \
 	execAmi.o \
 	execAsync.o \
 	execCurrent.o \

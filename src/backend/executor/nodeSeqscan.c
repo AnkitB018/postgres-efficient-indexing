@@ -33,6 +33,7 @@
 #include "executor/executor.h"
 #include "executor/nodeSeqscan.h"
 #include "utils/rel.h"
+#include "executor/autoindex.h"
 
 static TupleTableSlot *SeqNext(SeqScanState *node);
 
@@ -275,6 +276,9 @@ ExecInitSeqScan(SeqScan *node, EState *estate, int eflags)
 		else
 			scanstate->ss.ps.ExecProcNode = ExecSeqScanWithQualProject;
 	}
+
+	
+		AutoIndexObserveSeqScan(scanstate, eflags);
 
 	return scanstate;
 }
