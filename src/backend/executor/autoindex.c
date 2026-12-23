@@ -19,6 +19,8 @@
 #include "utils/rel.h"
 #include "utils/syscache.h"
 
+#include "miscadmin.h"			/* MyDatabaseId */
+
 /* Is this node a value we compare against: a constant or a $n parameter? */
 static bool
 IsValueNode(Node *node)
@@ -124,13 +126,21 @@ AutoIndexObserveSeqScan(SeqScanState *node, int eflags)
 		if (ColumnHasIndex(rel, var->varattno))
 			continue;
 
-		/* 5. Report it */
-		ereport(LOG,
-				(errmsg("autoindex: candidate \"%s\".\"%s\", est. cost %.2f, est. rows %.0f",
-						RelationGetRelationName(rel),
-						get_attname(RelationGetRelid(rel), var->varattno, false),
-						plan->total_cost,
-						plan->plan_rows),
-				 errhidestmt(true)));
+		
+		/* 5. Count it in the shared tracker, and report the new count */
+		int64   count = AutoIndexTrackerRecord(MyDatabaseId, RelationGetRelid(rel), var->varattno);
+
+		if (count < 0)
+			ereport(LOG,
+					(errmsg("autoindex: tracker is full, ignoring \"%s\"",
+							RelationGetRelationName(rel)),
+					errhidestmt(true)));
+		else
+			ereport(LOG,
+					(errmsg("autoindex: \"%s\".\"%s\" seen in %lld seq scans",
+							RelationGetRelationName(rel),
+							get_attname(RelationGetRelid(rel), var->varattno, false),
+							(long long) count),
+					errhidestmt(true)));
 	}
 }

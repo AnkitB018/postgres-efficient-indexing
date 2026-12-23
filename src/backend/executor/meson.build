@@ -2,6 +2,7 @@
 
 backend_sources += files(
   'autoindex.c',
+  'autoindex_shmem.c',
   'execAmi.c',
   'execAsync.c',
   'execCurrent.c',
