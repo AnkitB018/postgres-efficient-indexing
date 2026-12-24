@@ -20,12 +20,21 @@ typedef struct AutoIndexKey
 	AttrNumber	attno;			/* column number */
 } AutoIndexKey;
 
+/* Where a tracked column is in its life */
+typedef enum AutoIndexState
+{
+	AUTOINDEX_COUNTING,			/* counting seq scans */
+	AUTOINDEX_BUILDING,			/* the worker is creating the index */
+	AUTOINDEX_BUILT				/* the index exists */
+} AutoIndexState;
+
 /* What we remember about it */
 typedef struct AutoIndexEntry
 {
 	AutoIndexKey key;			/* must be first */
 	int64		nscans;			/* seq scans seen with this filter */
 	TimestampTz last_seen;		/* time of the most recent one */
+	AutoIndexState state;		/* counting, building or built */
 } AutoIndexEntry;
 
 /* The lock that protects the hash table */
@@ -37,6 +46,16 @@ typedef struct AutoIndexShared
 
 static AutoIndexShared *shared = NULL;
 static HTAB *tracker = NULL;
+
+/* Build a key with its padding bytes zeroed (keys are compared as raw bytes) */
+static void
+MakeKey(AutoIndexKey *key, Oid dbid, Oid relid, AttrNumber attno)
+{
+	memset(key, 0, sizeof(AutoIndexKey));
+	key->dbid = dbid;
+	key->relid = relid;
+	key->attno = attno;
+}
 
 /* Called by the postmaster: how many bytes do we need? */
 Size
@@ -82,18 +101,23 @@ AutoIndexTrackerRecord(Oid dbid, Oid relid, AttrNumber attno)
 	bool		found;
 	int64		count = -1;
 
-	memset(&key, 0, sizeof(key));	/* zero the padding bytes too */
-	key.dbid = dbid;
-	key.relid = relid;
-	key.attno = attno;
+	MakeKey(&key, dbid, relid, attno);
 
 	LWLockAcquire(&shared->lock, LW_EXCLUSIVE);
 
 	entry = (AutoIndexEntry *) hash_search(tracker, &key, HASH_ENTER_NULL, &found);
 	if (entry != NULL)
 	{
-		if (!found)
-			entry->nscans = 0;	/* brand-new entry */
+		if (!found || entry->state == AUTOINDEX_BUILT)
+		{
+			/*
+			 * A new entry, or one whose index has disappeared: the observer
+			 * only calls us for columns without an index, so a BUILT entry
+			 * here means someone dropped our index. Start counting again.
+			 */
+			entry->nscans = 0;
+			entry->state = AUTOINDEX_COUNTING;
+		}
 		entry->nscans++;
 		entry->last_seen = GetCurrentTimestamp();
 		count = entry->nscans;
@@ -104,32 +128,71 @@ AutoIndexTrackerRecord(Oid dbid, Oid relid, AttrNumber attno)
 }
 
 /*
- * Called by the worker: log every column with at least "threshold" scans.
- * Returns how many such columns there are.
+ * Called by the worker: find one column in database "dbid" that has been
+ * scanned at least "threshold" times and is still counting. Mark it as
+ * BUILDING (so nobody builds it twice) and return it.
  */
-int
-AutoIndexTrackerReport(int64 threshold)
+bool
+AutoIndexTrackerClaim(Oid dbid, int64 threshold, Oid *relid, AttrNumber *attno)
 {
 	HASH_SEQ_STATUS status;
 	AutoIndexEntry *entry;
-	int			nready = 0;
+	bool		claimed = false;
 
-	LWLockAcquire(&shared->lock, LW_SHARED);
+	LWLockAcquire(&shared->lock, LW_EXCLUSIVE);
 
 	hash_seq_init(&status, tracker);
 	while ((entry = (AutoIndexEntry *) hash_seq_search(&status)) != NULL)
 	{
-		if (entry->nscans >= threshold)
+		if (entry->key.dbid == dbid &&
+			entry->state == AUTOINDEX_COUNTING &&
+			entry->nscans >= threshold)
 		{
-			nready++;
-			ereport(LOG,
-					(errmsg("autoindex worker: ready: db %u, table %u, column %d (%lld scans)",
-							entry->key.dbid, entry->key.relid,
-							(int) entry->key.attno,
-							(long long) entry->nscans)));
+			entry->state = AUTOINDEX_BUILDING;
+			*relid = entry->key.relid;
+			*attno = entry->key.attno;
+			claimed = true;
+			hash_seq_term(&status);		/* required when leaving a scan early */
+			break;
 		}
 	}
 
 	LWLockRelease(&shared->lock);
-	return nready;
+	return claimed;
+}
+
+/*
+ * Called by the worker after trying to build an index for a claimed column.
+ */
+void
+AutoIndexTrackerFinish(Oid dbid, Oid relid, AttrNumber attno,
+					   AutoIndexOutcome outcome)
+{
+	AutoIndexKey key;
+	AutoIndexEntry *entry;
+
+	MakeKey(&key, dbid, relid, attno);
+
+	LWLockAcquire(&shared->lock, LW_EXCLUSIVE);
+
+	entry = (AutoIndexEntry *) hash_search(tracker, &key, HASH_FIND, NULL);
+	if (entry != NULL)
+	{
+		switch (outcome)
+		{
+			case AUTOINDEX_BUILD_OK:
+				entry->state = AUTOINDEX_BUILT;
+				break;
+			case AUTOINDEX_BUILD_FAILED:
+				/* make it earn its place again, then retry */
+				entry->state = AUTOINDEX_COUNTING;
+				entry->nscans = 0;
+				break;
+			case AUTOINDEX_TARGET_GONE:
+				(void) hash_search(tracker, &key, HASH_REMOVE, NULL);
+				break;
+		}
+	}
+
+	LWLockRelease(&shared->lock);
 }
