@@ -102,3 +102,34 @@ AutoIndexTrackerRecord(Oid dbid, Oid relid, AttrNumber attno)
 	LWLockRelease(&shared->lock);
 	return count;
 }
+
+/*
+ * Called by the worker: log every column with at least "threshold" scans.
+ * Returns how many such columns there are.
+ */
+int
+AutoIndexTrackerReport(int64 threshold)
+{
+	HASH_SEQ_STATUS status;
+	AutoIndexEntry *entry;
+	int			nready = 0;
+
+	LWLockAcquire(&shared->lock, LW_SHARED);
+
+	hash_seq_init(&status, tracker);
+	while ((entry = (AutoIndexEntry *) hash_seq_search(&status)) != NULL)
+	{
+		if (entry->nscans >= threshold)
+		{
+			nready++;
+			ereport(LOG,
+					(errmsg("autoindex worker: ready: db %u, table %u, column %d (%lld scans)",
+							entry->key.dbid, entry->key.relid,
+							(int) entry->key.attno,
+							(long long) entry->nscans)));
+		}
+	}
+
+	LWLockRelease(&shared->lock);
+	return nready;
+}

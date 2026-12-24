@@ -122,6 +122,7 @@
 #include "utils/pidfile.h"
 #include "utils/timestamp.h"
 #include "utils/varlena.h"
+#include "executor/autoindex.h"
 
 #ifdef EXEC_BACKEND
 #include "common/file_utils.h"
@@ -925,6 +926,7 @@ PostmasterMain(int argc, char *argv[])
 	 * before any modules had a chance to take the background worker slots.
 	 */
 	ApplyLauncherRegister();
+	AutoIndexWorkerRegister();
 
 	/*
 	 * process any libraries that should be preloaded at postmaster start
