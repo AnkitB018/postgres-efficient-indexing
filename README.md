@@ -108,10 +108,3 @@ All changes: [compare with PostgreSQL 18](https://github.com/AnkitB018/postgres-
 ## Limitations
 
 Single-column indexes for equality filters (`col = value`) only; settings are compile-time constants in `autoindex.h`; one database (`dev`) is managed; the tracker's counts reset when the server restarts.
-
-## Team
-
-Built for the Advanced Databases course at IIT Bombay by team **Indexers**: Ankit Banerjee, Abhik Shil, Giriraj Sahu, Pankaj Badgujar.
-
----
-The original PostgreSQL README is in [README.postgresql.md](README.postgresql.md).
