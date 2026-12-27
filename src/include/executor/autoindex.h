@@ -4,10 +4,13 @@
 #include "nodes/execnodes.h"
 
 /* Settings (become real configuration options later) */
-#define AUTOINDEX_SCAN_THRESHOLD	5		/* seq scans before a column is "ready" */
 #define AUTOINDEX_NAPTIME_MS		10000	/* how long the worker sleeps */
 #define AUTOINDEX_DATABASE			"dev"	/* the database the worker connects to */
 #define AUTOINDEX_NAME_PREFIX		"autoidx_"	/* marks indexes created by us */
+#define AUTOINDEX_MIN_ROWS			10000	/* ignore smaller tables */
+#define AUTOINDEX_MAX_SELECTIVITY	0.10	/* ignore filters matching more than 10% */
+#define AUTOINDEX_DECAY_HALFLIFE_S	300		/* savings lose half their weight in 5 min */
+#define AUTOINDEX_BTREE_FANOUT		256		/* assumed index entries per B-tree page */
 
 /* What happened when the worker tried to build an index */
 typedef enum AutoIndexOutcome
@@ -23,9 +26,10 @@ extern void AutoIndexObserveSeqScan(SeqScanState *node, int eflags);
 /* autoindex_shmem.c: the tracker */
 extern Size AutoIndexShmemSize(void);
 extern void AutoIndexShmemInit(void);
-extern int64 AutoIndexTrackerRecord(Oid dbid, Oid relid, AttrNumber attno);
-extern bool AutoIndexTrackerClaim(Oid dbid, int64 threshold,
-								  Oid *relid, AttrNumber *attno);
+extern double AutoIndexTrackerRecord(Oid dbid, Oid relid, AttrNumber attno,
+									 double savings, double build_cost,
+									 int64 *nscans);
+extern bool AutoIndexTrackerClaim(Oid dbid, Oid *relid, AttrNumber *attno);
 extern void AutoIndexTrackerFinish(Oid dbid, Oid relid, AttrNumber attno,
 								   AutoIndexOutcome outcome);
 

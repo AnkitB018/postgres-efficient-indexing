@@ -1,8 +1,12 @@
 /*
  * autoindex.c
- *	  Observe sequential scans and report filters that an index could help.
+ *	  Observe sequential scans, estimate how much an index would save, and
+ *	  report that to the tracker. The seq scan's cost and row estimate come
+ *	  straight from the planner; only the index's cost is estimated here.
  */
 #include "postgres.h"
+
+#include <math.h>
 
 #include "access/htup_details.h"
 #include "access/parallel.h"
@@ -14,12 +18,12 @@
 #include "commands/defrem.h"
 #include "executor/autoindex.h"
 #include "executor/executor.h"
+#include "miscadmin.h"			/* MyDatabaseId */
 #include "nodes/nodeFuncs.h"
+#include "optimizer/optimizer.h"	/* seq_page_cost, random_page_cost, ... */
 #include "utils/lsyscache.h"
 #include "utils/rel.h"
 #include "utils/syscache.h"
-
-#include "miscadmin.h"			/* MyDatabaseId */
 
 /* Is this node a value we compare against: a constant or a $n parameter? */
 static bool
@@ -78,6 +82,48 @@ ColumnHasIndex(Relation rel, AttrNumber attno)
 	return found;
 }
 
+/*
+ * Planner-style cost of finding the matching rows through a B-tree index
+ * (modelled as a bitmap index scan + bitmap heap scan).
+ */
+static double
+IndexScanCost(double ntuples, double npages, double sel)
+{
+	double		rows = sel * ntuples;
+	double		height = (ntuples > 1) ? ceil(log(ntuples) / log(AUTOINDEX_BTREE_FANOUT)) : 1;
+	double		index_pages = ceil(ntuples / AUTOINDEX_BTREE_FANOUT);
+	double		heap_pages;
+	double		cost_per_page;
+	double		index_part;
+	double		heap_part;
+
+	/* walk down the tree, then read the matching index entries */
+	index_part = random_page_cost * (height + ceil(sel * index_pages)) +
+		rows * (cpu_index_tuple_cost + cpu_operator_cost);
+
+	/* table pages that contain at least one match, if matches are spread out */
+	heap_pages = npages * (1.0 - exp(-rows / npages));
+	if (heap_pages < 1)
+		heap_pages = 1;
+
+	/* few pages: random reads (expensive); most pages: nearly sequential */
+	cost_per_page = random_page_cost -
+		(random_page_cost - seq_page_cost) * sqrt(heap_pages / npages);
+	heap_part = heap_pages * cost_per_page +
+		rows * (cpu_tuple_cost + cpu_operator_cost);
+
+	return index_part + heap_part;
+}
+
+/* Rough cost of CREATE INDEX: read the table, sort the column, write the index */
+static double
+BuildIndexCost(double ntuples, double npages)
+{
+	return npages * seq_page_cost +
+		2.0 * cpu_operator_cost * ntuples * log2(Max(ntuples, 2)) +
+		ceil(ntuples / AUTOINDEX_BTREE_FANOUT) * seq_page_cost;
+}
+
 void
 AutoIndexObserveSeqScan(SeqScanState *node, int eflags)
 {
@@ -92,6 +138,16 @@ AutoIndexObserveSeqScan(SeqScanState *node, int eflags)
 		return;
 	if (rel->rd_rel->relkind != RELKIND_RELATION || IsCatalogRelation(rel))
 		return;
+	if (plan->parallel_aware)
+	{
+		/* a parallel scan's cost and rows are per worker: not handled yet */
+		if (plan->qual != NIL)
+			ereport(LOG,
+					(errmsg("autoindex: \"%s\" skipped: parallel scan (estimates are per worker)",
+							RelationGetRelationName(rel)),
+					 errhidestmt(true)));
+		return;
+	}
 
 	/* 2. Look at each WHERE condition of this scan */
 	foreach(lc, plan->qual)
@@ -101,6 +157,15 @@ AutoIndexObserveSeqScan(SeqScanState *node, int eflags)
 		Node	   *left;
 		Node	   *right;
 		Var		   *var = NULL;
+		char	   *relname = RelationGetRelationName(rel);
+		char	   *colname;
+		double		ntuples = rel->rd_rel->reltuples;
+		double		npages = rel->rd_rel->relpages;
+		double		sel,
+					savings,
+					build_cost,
+					total;
+		int64		nscans;
 
 		if (!IsA(qual, OpExpr))
 			continue;
@@ -126,21 +191,62 @@ AutoIndexObserveSeqScan(SeqScanState *node, int eflags)
 		if (ColumnHasIndex(rel, var->varattno))
 			continue;
 
-		
-		/* 5. Count it in the shared tracker, and report the new count */
-		int64   count = AutoIndexTrackerRecord(MyDatabaseId, RelationGetRelid(rel), var->varattno);
+		colname = get_attname(RelationGetRelid(rel), var->varattno, false);
 
-		if (count < 0)
+		/* 5. Is an index worth it here at all? (statistics, size, selectivity) */
+		if (ntuples < 0 || npages <= 0)
+		{
 			ereport(LOG,
-					(errmsg("autoindex: tracker is full, ignoring \"%s\"",
-							RelationGetRelationName(rel)),
-					errhidestmt(true)));
+					(errmsg("autoindex: \"%s\".\"%s\" skipped: table has no statistics yet (run ANALYZE)",
+							relname, colname),
+					 errhidestmt(true)));
+			continue;
+		}
+		if (ntuples < AUTOINDEX_MIN_ROWS)
+		{
+			ereport(LOG,
+					(errmsg("autoindex: \"%s\".\"%s\" skipped: table too small (%.0f rows)",
+							relname, colname, ntuples),
+					 errhidestmt(true)));
+			continue;
+		}
+
+		/* the planner's own estimate: rows this scan returns / rows in table */
+		sel = Min(1.0, plan->plan_rows / ntuples);
+		if (sel > AUTOINDEX_MAX_SELECTIVITY)
+		{
+			ereport(LOG,
+					(errmsg("autoindex: \"%s\".\"%s\" skipped: filter matches %.1f%% of rows",
+							relname, colname, sel * 100.0),
+					 errhidestmt(true)));
+			continue;
+		}
+
+		/* 6. Cost model: what would an index have saved on this scan? */
+		savings = plan->total_cost - IndexScanCost(ntuples, npages, sel);
+		if (savings <= 0)
+		{
+			ereport(LOG,
+					(errmsg("autoindex: \"%s\".\"%s\" skipped: an index would not be cheaper",
+							relname, colname),
+					 errhidestmt(true)));
+			continue;
+		}
+		build_cost = BuildIndexCost(ntuples, npages);
+
+		/* 7. Add it to the shared tracker */
+		total = AutoIndexTrackerRecord(MyDatabaseId, RelationGetRelid(rel),
+									   var->varattno, savings, build_cost, &nscans);
+		if (total < 0)
+			ereport(LOG,
+					(errmsg("autoindex: tracker is full, ignoring \"%s\"", relname),
+					 errhidestmt(true)));
 		else
 			ereport(LOG,
-					(errmsg("autoindex: \"%s\".\"%s\" seen in %lld seq scans",
-							RelationGetRelationName(rel),
-							get_attname(RelationGetRelid(rel), var->varattno, false),
-							(long long) count),
-					errhidestmt(true)));
+					(errmsg("autoindex: \"%s\".\"%s\": matches %.2f%% of rows, index would save %.0f; "
+							"total %.0f of %.0f needed (%lld scans)",
+							relname, colname, sel * 100.0, savings,
+							total, build_cost, (long long) nscans),
+					 errhidestmt(true)));
 	}
 }

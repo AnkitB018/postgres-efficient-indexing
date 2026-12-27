@@ -147,8 +147,7 @@ AutoIndexWorkerMain(Datum main_arg)
 		}
 
 		/* 4. Build an index for every ready column in our database */
-		while (AutoIndexTrackerClaim(MyDatabaseId, AUTOINDEX_SCAN_THRESHOLD,
-									 &relid, &attno))
+		while (AutoIndexTrackerClaim(MyDatabaseId, &relid, &attno))
 		{
 			AutoIndexOutcome outcome;
 
