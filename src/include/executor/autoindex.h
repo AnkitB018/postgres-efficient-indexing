@@ -9,8 +9,11 @@
 #define AUTOINDEX_NAME_PREFIX		"autoidx_"	/* marks indexes created by us */
 #define AUTOINDEX_MIN_ROWS			10000	/* ignore smaller tables */
 #define AUTOINDEX_MAX_SELECTIVITY	0.10	/* ignore filters matching more than 10% */
-#define AUTOINDEX_DECAY_HALFLIFE_S	300		/* savings lose half their weight in 5 min */
+#define AUTOINDEX_DECAY_HALFLIFE_S	100		/* savings lose half their weight in this much seconds test value only*/
 #define AUTOINDEX_BTREE_FANOUT		256		/* assumed index entries per B-tree page */
+#define AUTOINDEX_CLEANUP_EVERY_S	30		/* how often the worker looks for indexes to drop */
+#define AUTOINDEX_UNUSED_GRACE_S	120		/* drop an index unused for this long (2 min: test value) */
+#define AUTOINDEX_MAX_WRITES_PER_USE 1000	/* drop if the table gets more writes than this per index use */
 
 /* What happened when the worker tried to build an index */
 typedef enum AutoIndexOutcome
