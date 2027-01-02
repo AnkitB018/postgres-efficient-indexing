@@ -23,8 +23,11 @@ typedef enum AutoIndexOutcome
 	AUTOINDEX_TARGET_GONE		/* table or column no longer exists */
 } AutoIndexOutcome;
 
-/* autoindex.c: the observer */
+
+/* autoindex.c: the on/off switch (setting "enable_autoindex") and the observer */
+extern PGDLLIMPORT bool enable_autoindex;
 extern void AutoIndexObserveSeqScan(SeqScanState *node, int eflags);
+
 
 /* autoindex_shmem.c: the tracker */
 extern Size AutoIndexShmemSize(void);

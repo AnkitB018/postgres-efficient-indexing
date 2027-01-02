@@ -25,6 +25,9 @@
 #include "utils/rel.h"
 #include "utils/syscache.h"
 
+/* Setting "enable_autoindex": on = normal, off = behave like stock PostgreSQL */
+bool		enable_autoindex = true;
+
 /* Is this node a value we compare against: a constant or a $n parameter? */
 static bool
 IsValueNode(Node *node)
@@ -130,6 +133,10 @@ AutoIndexObserveSeqScan(SeqScanState *node, int eflags)
 	Relation	rel = node->ss.ss_currentRelation;
 	Plan	   *plan = node->ss.ps.plan;
 	ListCell   *lc;
+
+	/* 0. Feature switched off: do nothing at all */
+	if (!enable_autoindex)
+		return;
 
 	/* 1. Skip scans that should not count */
 	if (eflags & EXEC_FLAG_EXPLAIN_ONLY)

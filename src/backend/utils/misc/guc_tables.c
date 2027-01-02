@@ -66,6 +66,7 @@
 #include "parser/parser.h"
 #include "pgstat.h"
 #include "postmaster/autovacuum.h"
+#include "executor/autoindex.h"
 #include "postmaster/bgworker_internals.h"
 #include "postmaster/bgwriter.h"
 #include "postmaster/postmaster.h"
@@ -1552,6 +1553,17 @@ struct config_bool ConfigureNamesBool[] =
 			NULL
 		},
 		&autovacuum_start_daemon,
+		true,
+		NULL, NULL, NULL
+	},
+
+
+	{
+		{"enable_autoindex", PGC_SIGHUP, QUERY_TUNING_OTHER,
+			gettext_noop("Creates and drops indexes automatically based on the workload."),
+			NULL
+		},
+		&enable_autoindex,
 		true,
 		NULL, NULL, NULL
 	},

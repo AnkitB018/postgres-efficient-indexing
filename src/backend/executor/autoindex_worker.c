@@ -327,6 +327,10 @@ AutoIndexWorkerMain(Datum main_arg)
 			ProcessConfigFile(PGC_SIGHUP);
 		}
 
+		/* feature switched off: don't build or drop anything, just sleep again */
+		if (!enable_autoindex)
+			continue;
+
 		/* 4. Build an index for every column whose savings paid for it */
 		while (AutoIndexTrackerClaim(MyDatabaseId, &relid, &attno))
 		{
