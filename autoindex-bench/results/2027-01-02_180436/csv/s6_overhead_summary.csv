@@ -1,0 +1,3 @@
+query,median_tps_off,median_tps_on,overhead_pct,tps_off_min,tps_off_max,tps_on_min,tps_on_max,verdict
+range filter on small table (rejected silently),2115.045233,2059.1046029999998,2.6448904792761025,2031.484425,2126.076833,2050.935954,2065.250723,no measurable difference (spreads overlap)
+"equality on small table (checked fully, skipped, writes a LOG line)",4341.6370320000005,4157.8138675,4.233959751705022,4335.35953,4381.221318,4113.357374,4190.211804,autoindex on is 4.2% slower

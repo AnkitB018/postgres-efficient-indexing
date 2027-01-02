@@ -1,0 +1,7 @@
+table,column,filter_matches,expected,index_built,built_after_s,seq_scans_until_build,median_before_ms,median_after_ms,speedup,last_autoindex_log_message
+ai_orders,email,1 row (unique),build,yes,18.32629108428955,5,685.231,0.437,1568.0343249427917,"matches 0.00% of rows, index would save 160520; total 2380970 of 673909 needed (15 scans)"
+ai_orders,customer_id,about 10 rows,build,yes,22.40867304801941,5,722.599,0.32,2258.1218750000003,"matches 0.00% of rows, index would save 160480; total 2376473 of 673909 needed (15 scans)"
+ai_orders,region,1% of rows,build,yes,35.602489948272705,9,669.349,6.002,111.52099300233257,"matches 0.97% of rows, index would save 77333; total 1137886 of 673909 needed (15 scans)"
+ai_orders,category,5% of rows,build only if cheaper,yes,49.82444906234741,14,689.594,24.464,28.188113145846962,"matches 4.96% of rows, index would save 50455; total 747881 of 673909 needed (15 scans)"
+ai_orders,status,25% of rows,skip (over 10%),no,,,884.508,845.367,,skipped: filter matches 25.2% of rows
+ai_small,region,"1% of a 5,000-row table",skip (table too small),no,,,0.529,0.51,,skipped: table too small (5000 rows)

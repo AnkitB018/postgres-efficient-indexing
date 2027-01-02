@@ -1,0 +1,4 @@
+second,event,index,table,column
+13.3,created,autoidx_16462_2,ai_orders,customer_id
+134.3,created,autoidx_16462_3,ai_orders,email
+254.3,dropped,autoidx_16462_2,ai_orders,customer_id

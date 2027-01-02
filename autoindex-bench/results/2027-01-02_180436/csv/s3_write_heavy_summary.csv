@@ -1,0 +1,2 @@
+index_built_after_s,lookups_needed,index_dropped_at_s,index_age_at_drop_s,rows_per_s_with_index,rows_per_s_after_drop,insert_speed_gain_pct,stalled_seconds_with_index,stalled_seconds_after_drop,txn_latency_with_index_ms,txn_latency_after_drop_ms,worker_log_line
+11.25333309173584,39,151.22713708877563,139.9738039970398,62200,174200,180.06430868167206,0,94,3.06236338307083,1.1926058528290502,dropped index public.autoidx_16483_2: 9629400 writes to the table but only 30 index scans

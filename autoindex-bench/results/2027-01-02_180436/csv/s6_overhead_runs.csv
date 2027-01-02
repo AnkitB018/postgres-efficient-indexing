@@ -1,0 +1,17 @@
+query,round,autoindex,tps,latency_ms
+range filter on small table (rejected silently),1,off,2031.484425,0.985
+range filter on small table (rejected silently),1,on,2060.440957,0.971
+range filter on small table (rejected silently),2,on,2050.935954,0.975
+range filter on small table (rejected silently),2,off,2110.947832,0.947
+range filter on small table (rejected silently),3,off,2126.076833,0.941
+range filter on small table (rejected silently),3,on,2065.250723,0.968
+range filter on small table (rejected silently),4,on,2057.768249,0.972
+range filter on small table (rejected silently),4,off,2119.142634,0.944
+"equality on small table (checked fully, skipped, writes a LOG line)",1,off,4381.221318,0.456
+"equality on small table (checked fully, skipped, writes a LOG line)",1,on,4190.211804,0.477
+"equality on small table (checked fully, skipped, writes a LOG line)",2,on,4113.357374,0.486
+"equality on small table (checked fully, skipped, writes a LOG line)",2,off,4340.275724,0.461
+"equality on small table (checked fully, skipped, writes a LOG line)",3,off,4335.35953,0.461
+"equality on small table (checked fully, skipped, writes a LOG line)",3,on,4157.125387,0.481
+"equality on small table (checked fully, skipped, writes a LOG line)",4,on,4158.502348,0.481
+"equality on small table (checked fully, skipped, writes a LOG line)",4,off,4342.99834,0.461

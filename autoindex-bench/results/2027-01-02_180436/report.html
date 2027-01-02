@@ -1,0 +1,243 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Autoindex benchmark</title><style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:1000px;margin:32px auto;padding:0 20px;
+color:#1d2939;line-height:1.45}h1{font-size:26px;margin-bottom:4px}h2{font-size:19px;margin-top:38px;border-bottom:2px solid #1f6feb;
+padding-bottom:4px}p.intro{color:#475467}table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0 16px}
+th{background:#f2f4f7;text-align:left;padding:6px 8px;border-bottom:1px solid #d0d5dd}td{padding:6px 8px;border-bottom:1px solid #eaecf0;
+vertical-align:top}.note{font-size:12px;color:#667085}.err{background:#fef3f2;border:1px solid #fda29b;padding:10px;border-radius:6px}
+.meta{color:#667085;font-size:13px}svg{margin:8px 0 18px}</style></head><body>
+<h1>Autoindex benchmark</h1>
+<p class='meta'>2027-01-02 18:57 &middot; full mode &middot; /Users/antro/Documents/Important/codes/IITB_M.Tech/Sem1/Advanced_database/Project/postgres/autoindex-bench/results/2027-01-02_180436</p>
+<h2>S1. Speedup on repeated lookups</h2><p class='intro'>Same pgbench workload (4 clients) three ways: autoindex off, autoindex on (it builds the index by itself), and a hand-made index. Mean latency per query; median of 3 run(s).</p>
+<table><tr><th>Query</th><th>Off (no index)</th><th>Autoindex (after build)</th><th>Manual index</th><th>Speedup</th><th>Time to index</th><th>Seq scans until build</th><th>Manual build time</th></tr><tr><td>customer_id = ?  (about 10 rows)</td><td>799 ms</td><td>0.12 ms</td><td>0.13 ms</td><td>6582x</td><td>13 s</td><td>5</td><td>3.0 s</td></tr><tr><td>email = ?  (1 row)</td><td>1009 ms</td><td>0.08 ms</td><td>0.08 ms</td><td>13142x</td><td>21 s</td><td>5</td><td>7.7 s</td></tr></table>
+<svg viewBox="0 0 920 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">
+<text x="70" y="18" font-size="14" font-weight="bold" fill="#1d2939">Mean latency per query (log scale)</text>
+<line x1="70" x2="900" y1="250.0" y2="250.0" stroke="#eaecf0"/>
+<text x="64" y="253.0" font-size="10" text-anchor="end" fill="#667085">0.01</text>
+<line x1="70" x2="900" y1="214.0" y2="214.0" stroke="#eaecf0"/>
+<text x="64" y="217.0" font-size="10" text-anchor="end" fill="#667085">0.1</text>
+<line x1="70" x2="900" y1="178.0" y2="178.0" stroke="#eaecf0"/>
+<text x="64" y="181.0" font-size="10" text-anchor="end" fill="#667085">1</text>
+<line x1="70" x2="900" y1="142.0" y2="142.0" stroke="#eaecf0"/>
+<text x="64" y="145.0" font-size="10" text-anchor="end" fill="#667085">10</text>
+<line x1="70" x2="900" y1="106.0" y2="106.0" stroke="#eaecf0"/>
+<text x="64" y="109.0" font-size="10" text-anchor="end" fill="#667085">100</text>
+<line x1="70" x2="900" y1="70.0" y2="70.0" stroke="#eaecf0"/>
+<text x="64" y="73.0" font-size="10" text-anchor="end" fill="#667085">1000</text>
+<line x1="70" x2="900" y1="34.0" y2="34.0" stroke="#eaecf0"/>
+<text x="64" y="37.0" font-size="10" text-anchor="end" fill="#667085">10000</text>
+<text x="14" y="142" font-size="11" fill="#475467" transform="rotate(-90 14 142)" text-anchor="middle">ms</text>
+<rect x="175.5" y="73.5" width="64.0" height="176.5" fill="#b42318" opacity="0.85"/>
+<text x="207.5" y="69.5" font-size="10" text-anchor="middle" fill="#1d2939">799 ms</text>
+<text x="207.5" y="263" font-size="10" text-anchor="middle" fill="#475467">off</text>
+<rect x="245.5" y="211.0" width="64.0" height="39.0" fill="#1f6feb" opacity="0.85"/>
+<text x="277.5" y="207.0" font-size="10" text-anchor="middle" fill="#1d2939">0.12 ms</text>
+<text x="277.5" y="263" font-size="10" text-anchor="middle" fill="#475467">autoindex</text>
+<rect x="315.5" y="210.4" width="64.0" height="39.6" fill="#2e7d32" opacity="0.85"/>
+<text x="347.5" y="206.4" font-size="10" text-anchor="middle" fill="#1d2939">0.13 ms</text>
+<text x="347.5" y="263" font-size="10" text-anchor="middle" fill="#475467">manual</text>
+<text x="277.5" y="280" font-size="11" font-weight="bold" text-anchor="middle" fill="#344054">customer_id = ?  (about 10 rows)</text>
+<rect x="590.5" y="69.9" width="64.0" height="180.1" fill="#b42318" opacity="0.85"/>
+<text x="622.5" y="65.9" font-size="10" text-anchor="middle" fill="#1d2939">1009 ms</text>
+<text x="622.5" y="263" font-size="10" text-anchor="middle" fill="#475467">off</text>
+<rect x="660.5" y="218.3" width="64.0" height="31.7" fill="#1f6feb" opacity="0.85"/>
+<text x="692.5" y="214.3" font-size="10" text-anchor="middle" fill="#1d2939">0.08 ms</text>
+<text x="692.5" y="263" font-size="10" text-anchor="middle" fill="#475467">autoindex</text>
+<rect x="730.5" y="218.1" width="64.0" height="31.9" fill="#2e7d32" opacity="0.85"/>
+<text x="762.5" y="214.1" font-size="10" text-anchor="middle" fill="#1d2939">0.08 ms</text>
+<text x="762.5" y="263" font-size="10" text-anchor="middle" fill="#475467">manual</text>
+<text x="692.5" y="280" font-size="11" font-weight="bold" text-anchor="middle" fill="#344054">email = ?  (1 row)</text>
+</svg>
+<svg viewBox="0 0 920 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">
+<text x="70" y="18" font-size="14" font-weight="bold" fill="#1d2939">Latency per second: customer_id = ?  (about 10 rows)</text>
+<line x1="70" x2="900" y1="284.0" y2="284.0" stroke="#eaecf0"/>
+<text x="64" y="287.0" font-size="10" text-anchor="end" fill="#667085">0.1</text>
+<line x1="70" x2="900" y1="234.0" y2="234.0" stroke="#eaecf0"/>
+<text x="64" y="237.0" font-size="10" text-anchor="end" fill="#667085">1</text>
+<line x1="70" x2="900" y1="184.0" y2="184.0" stroke="#eaecf0"/>
+<text x="64" y="187.0" font-size="10" text-anchor="end" fill="#667085">10</text>
+<line x1="70" x2="900" y1="134.0" y2="134.0" stroke="#eaecf0"/>
+<text x="64" y="137.0" font-size="10" text-anchor="end" fill="#667085">100</text>
+<line x1="70" x2="900" y1="84.0" y2="84.0" stroke="#eaecf0"/>
+<text x="64" y="87.0" font-size="10" text-anchor="end" fill="#667085">1000</text>
+<line x1="70" x2="900" y1="34.0" y2="34.0" stroke="#eaecf0"/>
+<text x="64" y="37.0" font-size="10" text-anchor="end" fill="#667085">10000</text>
+<line x1="70" x2="900" y1="284" y2="284" stroke="#98a2b3"/>
+<text x="70.0" y="298" font-size="10" text-anchor="middle" fill="#667085">0</text>
+<line x1="70.0" x2="70.0" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="181.6" y="298" font-size="10" text-anchor="middle" fill="#667085">20</text>
+<line x1="181.6" x2="181.6" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="293.1" y="298" font-size="10" text-anchor="middle" fill="#667085">40</text>
+<line x1="293.1" x2="293.1" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="404.7" y="298" font-size="10" text-anchor="middle" fill="#667085">60</text>
+<line x1="404.7" x2="404.7" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="516.2" y="298" font-size="10" text-anchor="middle" fill="#667085">80</text>
+<line x1="516.2" x2="516.2" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="627.8" y="298" font-size="10" text-anchor="middle" fill="#667085">100</text>
+<line x1="627.8" x2="627.8" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="739.4" y="298" font-size="10" text-anchor="middle" fill="#667085">120</text>
+<line x1="739.4" x2="739.4" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="850.9" y="298" font-size="10" text-anchor="middle" fill="#667085">140</text>
+<line x1="850.9" x2="850.9" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="485" y="320" font-size="11" text-anchor="middle" fill="#475467">seconds</text>
+<text x="14" y="159" font-size="11" fill="#475467" transform="rotate(-90 14 159)" text-anchor="middle">mean latency (ms, log scale)</text>
+<line x1="144.3" x2="144.3" y1="34" y2="284" stroke="#1f6feb" stroke-dasharray="4 3" stroke-width="1.3"/>
+<text x="148.3" y="58" font-size="10" fill="#1f6feb">index created (13 s)</text>
+<polyline fill="none" stroke="#b42318" stroke-width="1.6" points="75.6,79.9 81.2,83.2 86.7,90.3 92.3,87.6 97.9,89.5 103.5,90.6 109.0,89.2 114.6,89.1 120.2,91.4 125.8,83.9 131.4,88.3 136.9,90.1 142.5,90.8 148.1,91.3 153.7,91.4 159.2,91.0 164.8,90.8 170.4,91.7 176.0,91.5 181.6,88.7 187.1,90.4 192.7,91.0 198.3,91.1 203.9,90.7 209.4,90.7 215.0,90.6 220.6,90.8 226.2,89.6 231.8,90.4 237.3,90.2 242.9,90.1 248.5,90.1 254.1,90.3 259.7,90.4 265.2,90.1 270.8,91.9 276.4,91.0 282.0,90.7 287.5,90.2 293.1,89.6 298.7,93.1 304.3,93.2 309.9,93.2 315.4,92.7 321.0,93.0 326.6,93.5 332.2,93.1 337.7,91.5 343.3,91.5 348.9,86.6 354.5,90.2 360.1,91.2 365.6,90.7 371.2,86.7 376.8,88.1 382.4,78.3 387.9,82.3 393.5,86.1 399.1,81.6 404.7,80.8"/>
+<rect x="78" y="270" width="12" height="3" fill="#b42318"/>
+<text x="94" y="274" font-size="10" fill="#344054">off</text>
+<polyline fill="none" stroke="#1f6feb" stroke-width="1.6" points="74.5,77.3 80.0,84.9 85.6,85.9 91.2,87.5 96.8,88.0 102.4,88.1 107.9,89.1 113.5,88.8 119.1,87.1 124.7,81.5 130.2,82.2 135.8,84.0 141.4,264.0 147.0,282.1 152.6,282.1 158.1,282.4 163.7,282.3 169.3,281.9 174.9,282.1 180.4,282.1 186.0,282.1 191.6,282.0 197.2,281.9 202.8,281.8 208.3,282.0 213.9,280.2 219.5,281.8 225.1,281.7 230.6,281.8 236.2,281.9 241.8,282.0 247.4,281.9 253.0,281.8 258.5,276.1 264.1,278.8 269.7,281.4 275.3,281.5 280.8,279.6 286.4,281.8 292.0,281.7 297.6,281.8 303.2,281.9 308.7,281.9 314.3,281.9 319.9,281.8 325.5,281.9 331.0,281.8 336.6,281.6 342.2,281.7 347.8,281.8 353.4,281.8 358.9,281.7 364.5,281.7 370.1,281.4 375.7,281.8 381.2,281.8 386.8,280.9 392.4,280.6 398.0,281.0 403.6,281.5 409.1,281.2 414.7,281.7 420.3,281.7 425.9,281.8 431.5,281.8 437.0,281.8 442.6,281.8 448.2,280.6 453.8,280.8 459.3,280.7 464.9,281.4 470.5,281.5 476.1,280.4 481.7,277.5 487.2,280.7 492.8,281.7 498.4,281.6 504.0,281.3 509.5,281.5 515.1,281.5 520.7,281.5 526.3,281.7 531.9,281.8 537.4,280.6 543.0,280.2 548.6,279.1 554.2,281.4 559.7,281.3 565.3,281.6 570.9,281.7 576.5,281.6 582.1,281.6 587.6,281.6 593.2,281.6 598.8,281.7 604.4,281.7 609.9,281.6 615.5,281.0 621.1,281.5 626.7,281.6 632.3,281.7 637.8,281.6 643.4,281.6 649.0,281.6 654.6,281.7 660.1,281.6 665.7,281.6 671.3,281.3 676.9,281.6 682.5,281.6 688.0,281.6 693.6,281.6 699.2,281.5 704.8,281.4 710.3,281.3 715.9,281.5 721.5,281.0 727.1,281.3 732.7,281.6 738.2,281.5 743.8,281.4 749.4,280.7 755.0,281.1 760.6,281.0 766.1,281.4 771.7,281.4 777.3,281.5 782.9,280.7 788.4,281.5 794.0,281.5 799.6,281.5 805.2,281.0 810.8,281.5 816.3,281.2 821.9,281.0 827.5,281.1 833.1,281.0 838.6,280.8 844.2,281.1 849.8,281.4 855.4,280.1 861.0,278.8 866.5,279.3 872.1,279.6 877.7,281.4 883.3,281.4 888.8,281.5 894.4,281.3 900.0,281.5"/>
+<rect x="133" y="270" width="12" height="3" fill="#1f6feb"/>
+<text x="149" y="274" font-size="10" fill="#344054">autoindex on</text>
+<polyline fill="none" stroke="#2e7d32" stroke-width="1.6" points="70.0,281.5 75.6,282.4 81.2,281.7 86.7,282.0 92.3,281.8 97.9,281.5 103.5,282.1 109.0,282.0 114.6,282.0 120.2,282.0 125.8,282.0 131.4,282.0 136.9,282.1 142.5,282.1 148.1,281.7 153.7,282.0 159.2,282.0 164.8,282.0 170.4,281.2 176.0,280.6 181.6,280.0 187.1,280.1 192.7,280.1 198.3,280.2 203.9,280.5 209.4,280.8 215.0,281.1 220.6,281.0 226.2,281.1 231.8,281.3 237.3,281.2 242.9,281.3 248.5,281.2 254.1,281.3 259.7,280.8 265.2,281.0 270.8,281.3 276.4,281.2 282.0,281.4 287.5,281.3 293.1,281.3 298.7,281.3 304.3,281.3 309.9,281.3 315.4,281.0 321.0,281.4 326.6,281.3 332.2,281.3 337.7,281.1 343.3,281.0 348.9,280.8 354.5,280.8 360.1,279.2 365.6,280.8 371.2,280.6 376.8,280.8 382.4,281.0 387.9,281.2 393.5,281.2 399.1,281.2"/>
+<rect x="251" y="270" width="12" height="3" fill="#2e7d32"/>
+<text x="267" y="274" font-size="10" fill="#344054">manual index</text>
+</svg>
+<svg viewBox="0 0 920 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">
+<text x="70" y="18" font-size="14" font-weight="bold" fill="#1d2939">Latency per second: email = ?  (1 row)</text>
+<line x1="70" x2="900" y1="284.0" y2="284.0" stroke="#eaecf0"/>
+<text x="64" y="287.0" font-size="10" text-anchor="end" fill="#667085">0.01</text>
+<line x1="70" x2="900" y1="242.3" y2="242.3" stroke="#eaecf0"/>
+<text x="64" y="245.3" font-size="10" text-anchor="end" fill="#667085">0.1</text>
+<line x1="70" x2="900" y1="200.7" y2="200.7" stroke="#eaecf0"/>
+<text x="64" y="203.7" font-size="10" text-anchor="end" fill="#667085">1</text>
+<line x1="70" x2="900" y1="159.0" y2="159.0" stroke="#eaecf0"/>
+<text x="64" y="162.0" font-size="10" text-anchor="end" fill="#667085">10</text>
+<line x1="70" x2="900" y1="117.3" y2="117.3" stroke="#eaecf0"/>
+<text x="64" y="120.3" font-size="10" text-anchor="end" fill="#667085">100</text>
+<line x1="70" x2="900" y1="75.7" y2="75.7" stroke="#eaecf0"/>
+<text x="64" y="78.7" font-size="10" text-anchor="end" fill="#667085">1000</text>
+<line x1="70" x2="900" y1="34.0" y2="34.0" stroke="#eaecf0"/>
+<text x="64" y="37.0" font-size="10" text-anchor="end" fill="#667085">10000</text>
+<line x1="70" x2="900" y1="284" y2="284" stroke="#98a2b3"/>
+<text x="70.0" y="298" font-size="10" text-anchor="middle" fill="#667085">0</text>
+<line x1="70.0" x2="70.0" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="181.6" y="298" font-size="10" text-anchor="middle" fill="#667085">20</text>
+<line x1="181.6" x2="181.6" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="293.3" y="298" font-size="10" text-anchor="middle" fill="#667085">40</text>
+<line x1="293.3" x2="293.3" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="404.9" y="298" font-size="10" text-anchor="middle" fill="#667085">60</text>
+<line x1="404.9" x2="404.9" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="516.5" y="298" font-size="10" text-anchor="middle" fill="#667085">80</text>
+<line x1="516.5" x2="516.5" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="628.2" y="298" font-size="10" text-anchor="middle" fill="#667085">100</text>
+<line x1="628.2" x2="628.2" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="739.8" y="298" font-size="10" text-anchor="middle" fill="#667085">120</text>
+<line x1="739.8" x2="739.8" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="851.4" y="298" font-size="10" text-anchor="middle" fill="#667085">140</text>
+<line x1="851.4" x2="851.4" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="485" y="320" font-size="11" text-anchor="middle" fill="#475467">seconds</text>
+<text x="14" y="159" font-size="11" fill="#475467" transform="rotate(-90 14 159)" text-anchor="middle">mean latency (ms, log scale)</text>
+<line x1="189.9" x2="189.9" y1="34" y2="284" stroke="#1f6feb" stroke-dasharray="4 3" stroke-width="1.3"/>
+<text x="193.9" y="58" font-size="10" fill="#1f6feb">index created (21 s)</text>
+<polyline fill="none" stroke="#b42318" stroke-width="1.6" points="75.6,78.0 81.2,78.4 86.7,76.2 92.3,74.8 97.9,74.9 103.5,75.4 109.1,74.8 114.7,76.0 120.2,76.1 125.8,76.2 131.4,76.2 137.0,75.5 142.6,75.9 148.1,75.4 153.7,75.2 159.3,74.4 164.9,75.2 170.5,73.9 176.1,74.4 181.6,73.0 187.2,74.0 192.8,74.7 198.4,74.2 204.0,73.2 209.5,74.0 215.1,75.7 220.7,75.5 226.3,75.0 231.9,75.1 237.5,75.3 243.0,76.0 248.6,76.0 254.2,76.1 259.8,76.1 265.4,76.0 270.9,76.1 276.5,75.9 282.1,75.6 287.7,76.4 293.3,76.1 298.9,72.5 304.4,75.4 310.0,75.3 315.6,75.5 321.2,75.9 326.8,74.1 332.3,73.6 337.9,75.5 343.5,75.4 349.1,75.4 354.7,74.6 360.2,73.1 365.8,72.8 371.4,73.6 377.0,75.3 382.6,75.8 388.2,75.5 393.7,75.7 399.3,75.9 404.9,75.6"/>
+<rect x="78" y="270" width="12" height="3" fill="#b42318"/>
+<text x="94" y="274" font-size="10" fill="#344054">off</text>
+<polyline fill="none" stroke="#1f6feb" stroke-width="1.6" points="73.9,77.4 79.5,75.2 85.1,76.1 90.7,75.0 96.2,75.4 101.8,75.0 107.4,74.7 113.0,75.3 118.6,75.2 124.1,68.8 129.7,68.0 135.3,69.3 140.9,69.1 152.1,69.6 157.6,70.7 163.2,71.4 174.4,70.4 180.0,70.9 185.5,215.1 191.1,246.7 196.7,246.7 202.3,247.5 207.9,247.3 213.4,247.4 219.0,247.1 224.6,246.1 230.2,245.8 235.8,247.2 241.4,245.6 246.9,247.3 252.5,247.1 258.1,246.5 263.7,246.1 269.3,247.2 274.8,245.3 280.4,245.1 286.0,246.9 291.6,247.1 297.2,246.6 302.8,246.9 308.3,247.1 313.9,246.6 319.5,244.1 325.1,246.3 330.7,244.1 336.2,246.5 341.8,247.2 347.4,247.6 353.0,247.7 358.6,247.4 364.2,246.4 369.7,247.0 375.3,247.6 380.9,248.0 386.5,247.9 392.1,248.0 397.6,248.0 403.2,247.9 408.8,247.5 414.4,247.5 420.0,248.0 425.6,248.0 431.1,248.0 436.7,248.0 442.3,247.9 447.9,248.0 453.5,248.0 459.0,248.0 464.6,247.1 470.2,246.3 475.8,246.8 481.4,247.1 487.0,246.5 492.5,247.1 498.1,247.0 503.7,246.7 509.3,245.8 514.9,246.4 520.4,244.4 526.0,240.8 531.6,244.9 537.2,246.5 542.8,246.8 548.4,247.1 553.9,247.1 559.5,246.7 565.1,246.8 570.7,246.6 576.3,245.7 581.8,247.0 587.4,246.1 593.0,247.0 598.6,247.1 604.2,247.3 609.8,247.2 615.3,247.1 620.9,246.4 626.5,243.8 632.1,245.3 637.7,246.2 643.2,247.0 648.8,247.0 654.4,247.0 660.0,246.9 665.6,247.2 671.1,246.8 676.7,246.6 682.3,247.0 687.9,247.1 693.5,246.8 699.1,247.0 704.6,246.0 710.2,244.8 715.8,245.5 721.4,246.7 727.0,246.7 732.5,246.8 738.1,246.7 743.7,246.4 749.3,246.3 754.9,246.8 760.5,244.9 766.0,246.8 771.6,247.5 777.2,247.6 782.8,247.9 788.4,247.4 793.9,246.7 799.5,246.3 805.1,245.8 810.7,247.0 816.3,246.8 821.9,246.7 827.4,246.9 833.0,246.4 838.6,246.7 844.2,246.8 849.8,246.7 855.3,246.5 860.9,246.9 866.5,247.0 872.1,247.0 877.7,247.0 883.3,246.8 888.8,247.1 894.4,247.1 900.0,246.8"/>
+<rect x="133" y="270" width="12" height="3" fill="#1f6feb"/>
+<text x="149" y="274" font-size="10" fill="#344054">autoindex on</text>
+<polyline fill="none" stroke="#2e7d32" stroke-width="1.6" points="70.0,225.1 75.6,232.1 81.2,240.1 86.7,246.2 92.3,244.5 97.9,244.2 103.5,244.2 109.1,245.0 114.7,246.6 120.2,244.8 125.8,244.9 131.4,246.8 137.0,247.0 142.6,247.5 148.1,247.5 153.7,247.0 159.3,247.7 164.9,247.6 170.5,247.7 176.1,247.6 181.6,247.6 187.2,247.4 192.8,247.3 198.4,246.8 204.0,247.7 209.5,247.6 215.1,247.6 220.7,247.7 226.3,246.6 231.9,246.7 237.5,246.7 243.0,244.3 248.6,245.5 254.2,246.7 259.8,247.2 265.4,246.5 270.9,247.0 276.5,247.1 282.1,246.8 287.7,246.3 293.3,246.7 298.9,246.9 304.4,246.7 310.0,247.3 315.6,247.1 321.2,247.3 326.8,247.3 332.3,247.3 337.9,246.9 343.5,247.3 349.1,247.2 354.7,247.3 360.2,246.6 365.8,247.0 371.4,247.4 377.0,247.3 382.6,247.3 388.2,247.4 393.7,247.4 399.3,247.3"/>
+<rect x="251" y="270" width="12" height="3" fill="#2e7d32"/>
+<text x="267" y="274" font-size="10" fill="#344054">manual index</text>
+</svg>
+<p class='note'>Speedup = off latency / autoindex latency once the index exists. Time to index is measured once per second (about 1 s precision). Seq scans until build = the scan at which the summed savings first reached the build cost (from the server log).</p>
+<h2>S2. Which filters get an index</h2><p class='intro'>15 queries on each filter with autoindex on, a wait of two worker rounds, then 5 more. Shows that the cost model builds only useful indexes. Times are medians.</p>
+<table><tr><th>Filter</th><th>Matches</th><th>Expected</th><th>Index built?</th><th>Built after</th><th>Scans until build</th><th>Before</th><th>After</th><th>Speedup</th><th>Autoindex&#x27;s last log message</th></tr><tr><td>ai_orders.email</td><td>1 row (unique)</td><td>build</td><td>yes</td><td>18 s</td><td>5</td><td>685 ms</td><td>0.44 ms</td><td>1568x</td><td>matches 0.00% of rows, index would save 160520; total 2380970 of 673909 needed (15 scans)</td></tr><tr><td>ai_orders.customer_id</td><td>about 10 rows</td><td>build</td><td>yes</td><td>22 s</td><td>5</td><td>723 ms</td><td>0.32 ms</td><td>2258x</td><td>matches 0.00% of rows, index would save 160480; total 2376473 of 673909 needed (15 scans)</td></tr><tr><td>ai_orders.region</td><td>1% of rows</td><td>build</td><td>yes</td><td>36 s</td><td>9</td><td>669 ms</td><td>6.00 ms</td><td>112x</td><td>matches 0.97% of rows, index would save 77333; total 1137886 of 673909 needed (15 scans)</td></tr><tr><td>ai_orders.category</td><td>5% of rows</td><td>build only if cheaper</td><td>yes</td><td>50 s</td><td>14</td><td>690 ms</td><td>24.5 ms</td><td>28x</td><td>matches 4.96% of rows, index would save 50455; total 747881 of 673909 needed (15 scans)</td></tr><tr><td>ai_orders.status</td><td>25% of rows</td><td>skip (over 10%)</td><td>no</td><td>-</td><td>-</td><td>885 ms</td><td>845 ms</td><td>-</td><td>skipped: filter matches 25.2% of rows</td></tr><tr><td>ai_small.region</td><td>1% of a 5,000-row table</td><td>skip (table too small)</td><td>no</td><td>-</td><td>-</td><td>0.53 ms</td><td>0.51 ms</td><td>-</td><td>skipped: table too small (5000 rows)</td></tr></table>
+<h2>S4. Unused indexes are removed</h2><p class='intro'>After S2 no more queries were run. Rule: drop when unused for 120 s (checked every 30 s), so the expected idle time is 120-160 s.</p>
+<table><tr><th>Index on</th><th>Idle time before drop</th><th>Index age at drop</th><th>Worker&#x27;s message</th></tr><tr><td>ai_orders.email</td><td>137 s</td><td>201 s</td><td>dropped index public.autoidx_16462_3: not used for over 120 seconds</td></tr><tr><td>ai_orders.customer_id</td><td>137 s</td><td>197 s</td><td>dropped index public.autoidx_16462_2: not used for over 120 seconds</td></tr><tr><td>ai_orders.region</td><td>137 s</td><td>184 s</td><td>dropped index public.autoidx_16462_4: not used for over 120 seconds</td></tr><tr><td>ai_orders.category</td><td>137 s</td><td>170 s</td><td>dropped index public.autoidx_16462_5: not used for over 120 seconds</td></tr></table>
+<h2>S3. Write-heavy table: the index is dropped</h2><p class='intro'>An autoindex is built on ai_writes.email, then 240 s of inserts (100 rows per transaction, 2 clients) with one indexed lookup every 5 s. Rule: drop when writes exceed 1000 per index use, after a 120 s grace period. Rows/s are medians over the seconds that had inserts; seconds where the disk stalled (zero inserts, e.g. during a checkpoint) are counted separately.</p>
+<table><tr><th>Measure</th><th>Value</th></tr><tr><td>Index built after</td><td>11 s (39 lookups)</td></tr><tr><td>Index dropped after (age)</td><td>140 s</td></tr><tr><td>Inserted rows/s with the index (median)</td><td>62200</td></tr><tr><td>Inserted rows/s after the drop (median)</td><td>174200</td></tr><tr><td>Insert speed gained by dropping</td><td>+180.1%</td></tr><tr><td>Seconds with zero inserts (disk stalls), with / after</td><td>0 / 94 (left out of the medians)</td></tr><tr><td>Worker&#x27;s message</td><td>dropped index public.autoidx_16483_2: 9629400 writes to the table but only 30 index scans</td></tr></table>
+<svg viewBox="0 0 920 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">
+<text x="70" y="18" font-size="14" font-weight="bold" fill="#1d2939">Insert throughput over time</text>
+<line x1="70" x2="900" y1="284.0" y2="284.0" stroke="#eaecf0"/>
+<text x="64" y="287.0" font-size="10" text-anchor="end" fill="#667085">0</text>
+<line x1="70" x2="900" y1="236.0" y2="236.0" stroke="#eaecf0"/>
+<text x="64" y="239.0" font-size="10" text-anchor="end" fill="#667085">100000</text>
+<line x1="70" x2="900" y1="187.9" y2="187.9" stroke="#eaecf0"/>
+<text x="64" y="190.9" font-size="10" text-anchor="end" fill="#667085">200000</text>
+<line x1="70" x2="900" y1="139.9" y2="139.9" stroke="#eaecf0"/>
+<text x="64" y="142.9" font-size="10" text-anchor="end" fill="#667085">300000</text>
+<line x1="70" x2="900" y1="91.9" y2="91.9" stroke="#eaecf0"/>
+<text x="64" y="94.9" font-size="10" text-anchor="end" fill="#667085">400000</text>
+<line x1="70" x2="900" y1="43.9" y2="43.9" stroke="#eaecf0"/>
+<text x="64" y="46.9" font-size="10" text-anchor="end" fill="#667085">500000</text>
+<line x1="70" x2="900" y1="284" y2="284" stroke="#98a2b3"/>
+<text x="70.0" y="298" font-size="10" text-anchor="middle" fill="#667085">0</text>
+<line x1="70.0" x2="70.0" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="202.0" y="298" font-size="10" text-anchor="middle" fill="#667085">50</text>
+<line x1="202.0" x2="202.0" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="334.1" y="298" font-size="10" text-anchor="middle" fill="#667085">100</text>
+<line x1="334.1" x2="334.1" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="466.1" y="298" font-size="10" text-anchor="middle" fill="#667085">150</text>
+<line x1="466.1" x2="466.1" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="598.2" y="298" font-size="10" text-anchor="middle" fill="#667085">200</text>
+<line x1="598.2" x2="598.2" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="730.2" y="298" font-size="10" text-anchor="middle" fill="#667085">250</text>
+<line x1="730.2" x2="730.2" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="862.2" y="298" font-size="10" text-anchor="middle" fill="#667085">300</text>
+<line x1="862.2" x2="862.2" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="485" y="320" font-size="11" text-anchor="middle" fill="#475467">seconds</text>
+<text x="14" y="159" font-size="11" fill="#475467" transform="rotate(-90 14 159)" text-anchor="middle">rows per second</text>
+<line x1="99.7" x2="99.7" y1="34" y2="284" stroke="#1f6feb" stroke-dasharray="4 3" stroke-width="1.3"/>
+<text x="103.7" y="58" font-size="10" fill="#1f6feb">index created</text>
+<line x1="469.4" x2="469.4" y1="34" y2="284" stroke="#b42318" stroke-dasharray="4 3" stroke-width="1.3"/>
+<text x="473.4" y="71" font-size="10" fill="#b42318">index dropped (write-heavy)</text>
+<polyline fill="none" stroke="#1f6feb" stroke-width="1.6" points="99.8,212.8 102.5,199.8 105.1,185.5 107.8,193.8 110.4,186.7 113.0,198.9 115.7,220.0 118.3,220.7 121.0,225.3 123.6,235.4 126.2,235.7 128.9,222.7 131.5,221.6 134.2,222.4 136.8,213.4 139.5,213.7 142.1,215.4 144.7,215.7 147.4,217.2 150.0,232.3 152.7,233.8 155.3,245.3 157.9,249.7 160.6,235.1 163.2,239.5 165.9,233.4 168.5,239.3 171.1,248.2 173.8,239.8 176.4,251.7 179.1,264.2 181.7,254.8 184.3,244.3 187.0,235.5 189.6,234.7 192.3,255.3 194.9,257.2 197.6,256.7 200.2,243.2 202.8,239.4 205.5,260.6 208.1,248.6 210.8,256.5 213.4,249.4 216.0,250.4 218.7,246.8 221.3,246.5 224.0,236.1 226.6,262.3 229.2,258.5 231.9,244.4 234.5,240.6 237.2,247.6 239.8,238.7 242.4,236.9 245.1,231.0 247.7,254.1 250.4,239.0 253.0,251.5 255.6,251.4 258.3,260.9 260.9,246.4 263.6,235.4 266.2,232.6 268.9,250.3 271.5,247.0 274.1,251.5 276.8,260.0 279.4,252.8 282.1,248.8 284.7,242.3 287.3,249.3 290.0,239.2 292.6,256.2 295.3,262.5 297.9,246.7 300.5,245.9 303.2,257.4 305.8,236.6 308.5,259.0 311.1,258.6 313.7,253.6 316.4,251.7 319.0,255.9 321.7,250.0 324.3,258.7 326.9,248.2 329.6,253.2 332.2,258.4 334.9,262.3 337.5,267.6 340.2,263.0 342.8,269.1 345.4,263.6 348.1,256.9 350.7,269.8 353.4,263.3 356.0,260.4 358.6,257.5 361.3,274.6 363.9,266.9 366.6,258.5 369.2,261.5 371.8,283.7 374.5,278.9 377.1,279.0 379.8,278.8 382.4,277.7 385.0,275.3 387.7,278.3 390.3,279.3 393.0,280.7 395.6,283.9 398.3,278.1 400.9,274.5 403.5,273.6 406.2,276.0 408.8,278.1 411.5,270.0 414.1,265.8 416.7,277.9 419.4,273.8 422.0,274.1 424.7,270.0 427.3,264.5 429.9,275.7 432.6,267.9 435.2,260.0 437.9,260.3 440.5,273.6 443.1,253.2 445.8,260.1 448.4,259.9 451.1,255.8 453.7,268.1 456.3,256.2 459.0,258.0 461.6,252.6 464.3,267.7 466.9,161.7 469.6,79.6 472.2,56.7 474.8,92.8 477.5,101.6 480.1,85.8 482.8,68.0 485.4,101.4 488.0,267.8 490.7,267.5 493.3,283.9 496.0,277.6 498.6,273.9 501.2,167.5 503.9,151.7 506.5,144.7 509.2,139.8 511.8,166.8 514.4,104.5 517.1,190.2 519.7,190.2 522.4,205.5 525.0,200.4 527.6,200.3 530.3,197.9 532.9,235.9 535.6,269.4 538.2,240.1 540.9,264.7 543.5,197.2 546.1,147.0 548.8,119.9 551.4,144.8 554.1,265.4 556.7,251.4 559.3,192.9 562.0,188.5 564.6,200.0 567.3,212.4 569.9,241.4 572.5,157.1 575.2,229.9 577.8,280.2 580.5,260.3 583.1,217.5 585.7,139.2 588.4,129.3 591.0,144.7 593.7,173.0 596.3,209.6 599.0,272.7 601.6,212.2 604.2,186.4 606.9,191.4 609.5,195.5 612.2,180.2 614.8,137.3 617.4,216.6 620.1,271.8 622.7,238.4 625.4,201.4 628.0,212.8 630.6,234.7 633.3,197.8 635.9,219.2 638.6,272.5 641.2,177.0 643.8,164.1 646.5,183.2 649.1,284.0 651.8,264.5 654.4,265.5 657.0,284.0 659.7,284.0 662.3,284.0 665.0,284.0 667.6,284.0 670.3,284.0 672.9,284.0 675.5,284.0 678.2,284.0 680.8,284.0 683.5,284.0 686.1,284.0 688.7,284.0 691.4,284.0 694.0,284.0 696.7,284.0 699.3,284.0 701.9,284.0 704.6,284.0 707.2,284.0 709.9,284.0 712.5,284.0 715.1,284.0 717.8,284.0 720.4,284.0 723.1,284.0 725.7,284.0 728.3,284.0 731.0,284.0 733.6,284.0 736.3,284.0 738.9,284.0 741.6,284.0 744.2,284.0 746.8,284.0 749.5,284.0 752.1,284.0 754.8,284.0 757.4,284.0 760.0,284.0 762.7,284.0 765.3,284.0 768.0,284.0 770.6,284.0 773.2,284.0 775.9,284.0 778.5,284.0 781.2,284.0 783.8,284.0 786.4,284.0 789.1,284.0 791.7,284.0 794.4,284.0 797.0,284.0 799.7,284.0 802.3,284.0 804.9,284.0 807.6,284.0 810.2,284.0 812.9,284.0 815.5,284.0 818.1,284.0 820.8,284.0 823.4,284.0 826.1,284.0 828.7,284.0 831.3,284.0 834.0,284.0 836.6,284.0 839.3,284.0 841.9,284.0 844.5,284.0 847.2,284.0 849.8,284.0 852.5,284.0 855.1,284.0 857.7,284.0 860.4,284.0 863.0,284.0 865.7,284.0 868.3,284.0 871.0,284.0 873.6,284.0 876.2,284.0 878.9,284.0 881.5,284.0 884.2,284.0 886.8,284.0 889.4,284.0 892.1,284.0 894.7,284.0 897.4,284.0 900.0,284.0"/>
+<rect x="78" y="270" width="12" height="3" fill="#1f6feb"/>
+<text x="94" y="274" font-size="10" fill="#344054">rows inserted per second</text>
+</svg>
+<h2>S5. The workload shifts</h2><p class='intro'>Queries on customer_id first, then only on email. Autoindex should follow the workload: build for email, and drop the now unused customer_id index.</p>
+<table><tr><th>Event</th><th>Time</th></tr><tr><td>customer_id index created</td><td>13 s</td></tr><tr><td>workload switched to email lookups</td><td>120 s</td></tr><tr><td>email index created</td><td>134 s</td></tr><tr><td>customer_id index dropped (unused)</td><td>254 s</td></tr><tr><td>phase A latency before / after index</td><td>793 ms / 0.11 ms</td></tr><tr><td>phase B latency before / after index</td><td>1134 ms / 0.07 ms</td></tr></table>
+<svg viewBox="0 0 920 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">
+<text x="70" y="18" font-size="14" font-weight="bold" fill="#1d2939">Latency per second while the workload shifts</text>
+<line x1="70" x2="900" y1="284.0" y2="284.0" stroke="#eaecf0"/>
+<text x="64" y="287.0" font-size="10" text-anchor="end" fill="#667085">0.01</text>
+<line x1="70" x2="900" y1="242.3" y2="242.3" stroke="#eaecf0"/>
+<text x="64" y="245.3" font-size="10" text-anchor="end" fill="#667085">0.1</text>
+<line x1="70" x2="900" y1="200.7" y2="200.7" stroke="#eaecf0"/>
+<text x="64" y="203.7" font-size="10" text-anchor="end" fill="#667085">1</text>
+<line x1="70" x2="900" y1="159.0" y2="159.0" stroke="#eaecf0"/>
+<text x="64" y="162.0" font-size="10" text-anchor="end" fill="#667085">10</text>
+<line x1="70" x2="900" y1="117.3" y2="117.3" stroke="#eaecf0"/>
+<text x="64" y="120.3" font-size="10" text-anchor="end" fill="#667085">100</text>
+<line x1="70" x2="900" y1="75.7" y2="75.7" stroke="#eaecf0"/>
+<text x="64" y="78.7" font-size="10" text-anchor="end" fill="#667085">1000</text>
+<line x1="70" x2="900" y1="34.0" y2="34.0" stroke="#eaecf0"/>
+<text x="64" y="37.0" font-size="10" text-anchor="end" fill="#667085">10000</text>
+<line x1="70" x2="900" y1="284" y2="284" stroke="#98a2b3"/>
+<text x="70.0" y="298" font-size="10" text-anchor="middle" fill="#667085">0</text>
+<line x1="70.0" x2="70.0" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="185.7" y="298" font-size="10" text-anchor="middle" fill="#667085">50</text>
+<line x1="185.7" x2="185.7" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="301.3" y="298" font-size="10" text-anchor="middle" fill="#667085">100</text>
+<line x1="301.3" x2="301.3" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="417.0" y="298" font-size="10" text-anchor="middle" fill="#667085">150</text>
+<line x1="417.0" x2="417.0" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="532.7" y="298" font-size="10" text-anchor="middle" fill="#667085">200</text>
+<line x1="532.7" x2="532.7" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="648.3" y="298" font-size="10" text-anchor="middle" fill="#667085">250</text>
+<line x1="648.3" x2="648.3" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="764.0" y="298" font-size="10" text-anchor="middle" fill="#667085">300</text>
+<line x1="764.0" x2="764.0" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="879.6" y="298" font-size="10" text-anchor="middle" fill="#667085">350</text>
+<line x1="879.6" x2="879.6" y1="284" y2="288" stroke="#98a2b3"/>
+<text x="485" y="320" font-size="11" text-anchor="middle" fill="#475467">seconds</text>
+<text x="14" y="159" font-size="11" fill="#475467" transform="rotate(-90 14 159)" text-anchor="middle">mean latency (ms, log scale)</text>
+<line x1="100.7" x2="100.7" y1="34" y2="284" stroke="#2e7d32" stroke-dasharray="4 3" stroke-width="1.3"/>
+<text x="104.7" y="58" font-size="10" fill="#2e7d32">customer_id index created</text>
+<line x1="347.7" x2="347.7" y1="34" y2="284" stroke="#667085" stroke-dasharray="4 3" stroke-width="1.3"/>
+<text x="351.7" y="71" font-size="10" fill="#667085">workload switches</text>
+<line x1="380.8" x2="380.8" y1="34" y2="284" stroke="#1f6feb" stroke-dasharray="4 3" stroke-width="1.3"/>
+<text x="384.8" y="84" font-size="10" fill="#1f6feb">email index created</text>
+<line x1="658.3" x2="658.3" y1="34" y2="284" stroke="#b42318" stroke-dasharray="4 3" stroke-width="1.3"/>
+<text x="662.3" y="58" font-size="10" fill="#b42318">customer_id index dropped</text>
+<polyline fill="none" stroke="#2e7d32" stroke-width="1.6" points="71.9,69.4 74.2,81.7 76.5,82.4 78.8,82.3 81.1,82.2 83.4,81.9 85.7,82.5 88.0,81.8 90.4,81.2 92.7,75.5 95.0,76.1 97.3,79.5 99.6,212.8 101.9,241.0 104.2,241.0 106.5,241.4 108.9,241.3 111.2,241.3 113.5,239.9 115.8,241.1 118.1,241.2 120.4,241.1 122.7,240.7 125.1,241.1 127.4,241.2 129.7,241.2 132.0,241.0 134.3,241.2 136.6,241.1 138.9,241.1 141.2,241.1 143.6,241.0 145.9,241.0 148.2,240.9 150.5,241.0 152.8,241.0 155.1,240.8 157.4,241.0 159.8,240.9 162.1,240.9 164.4,240.9 166.7,240.9 169.0,240.9 171.3,240.8 173.6,240.7 175.9,240.9 178.3,240.6 180.6,240.8 182.9,240.8 185.2,240.8 187.5,240.7 189.8,240.7 192.1,240.7 194.5,240.7 196.8,240.5 199.1,240.6 201.4,240.5 203.7,240.7 206.0,239.2 208.3,240.4 210.6,240.5 213.0,240.0 215.3,239.7 217.6,239.6 219.9,240.0 222.2,240.1 224.5,239.9 226.8,240.2 229.2,240.2 231.5,240.2 233.8,240.0 236.1,240.2 238.4,240.2 240.7,240.0 243.0,240.0 245.3,240.0 247.7,240.0 250.0,240.2 252.3,240.2 254.6,240.3 256.9,240.2 259.2,240.2 261.5,240.2 263.9,240.2 266.2,240.3 268.5,240.2 270.8,240.0 273.1,240.2 275.4,240.2 277.7,240.1 280.0,240.2 282.4,240.2 284.7,240.2 287.0,240.2 289.3,240.2 291.6,239.9 293.9,240.0 296.2,240.2 298.6,240.2 300.9,239.8 303.2,240.2 305.5,240.1 307.8,240.2 310.1,240.1 312.4,240.0 314.7,240.2 317.1,240.0 319.4,240.2 321.7,240.2 324.0,240.2 326.3,240.2 328.6,240.2 330.9,240.2 333.2,240.2 335.6,240.2 337.9,240.2 340.2,240.0 342.5,240.2 344.8,240.2"/>
+<rect x="78" y="270" width="12" height="3" fill="#2e7d32"/>
+<text x="94" y="274" font-size="10" fill="#344054">phase A: customer_id lookups</text>
+<polyline fill="none" stroke="#1f6feb" stroke-width="1.6" points="349.4,75.0 351.8,74.9 354.1,75.0 356.4,70.5 358.7,72.0 361.0,73.3 363.3,72.1 365.6,72.7 367.9,73.6 370.3,74.3 372.6,74.0 374.9,73.5 377.2,211.8 379.5,248.6 381.8,248.7 384.1,248.5 386.5,249.0 388.8,249.2 391.1,249.3 393.4,249.3 395.7,249.3 398.0,249.3 400.3,248.4 402.6,247.9 405.0,248.7 407.3,248.8 409.6,248.6 411.9,248.9 414.2,248.9 416.5,248.4 418.8,248.9 421.2,248.9 423.5,248.8 425.8,248.9 428.1,248.9 430.4,248.9 432.7,248.6 435.0,248.8 437.3,248.9 439.7,248.9 442.0,248.9 444.3,248.9 446.6,248.9 448.9,248.8 451.2,248.7 453.5,248.9 455.9,248.6 458.2,248.8 460.5,248.9 462.8,248.9 465.1,248.9 467.4,248.9 469.7,248.9 472.0,248.9 474.4,247.6 476.7,248.8 479.0,248.5 481.3,248.7 483.6,248.7 485.9,248.7 488.2,248.7 490.6,248.5 492.9,248.7 495.2,248.7 497.5,248.7 499.8,248.8 502.1,248.5 504.4,248.7 506.7,248.8 509.1,248.7 511.4,248.4 513.7,248.7 516.0,248.6 518.3,248.7 520.6,248.3 522.9,248.4 525.3,248.3 527.6,248.7 529.9,248.5 532.2,248.5 534.5,248.6 536.8,248.4 539.1,248.6 541.4,248.6 543.8,248.6 546.1,248.6 548.4,248.3 550.7,248.6 553.0,248.6 555.3,248.6 557.6,248.6 559.9,248.6 562.3,248.5 564.6,248.5 566.9,248.5 569.2,248.5 571.5,248.2 573.8,248.4 576.1,248.5 578.5,248.5 580.8,248.5 583.1,248.5 585.4,248.4 587.7,248.4 590.0,248.4 592.3,248.3 594.6,248.1 597.0,248.4 599.3,248.4 601.6,248.4 603.9,248.3 606.2,248.3 608.5,248.3 610.8,248.3 613.2,247.8 615.5,248.3 617.8,248.0 620.1,248.3 622.4,248.3 624.7,248.2 627.0,248.2 629.3,248.2 631.7,248.3 634.0,248.2 636.3,248.3 638.6,248.3 640.9,248.1 643.2,248.3 645.5,248.3 647.9,248.3 650.2,248.0 652.5,248.3 654.8,248.4 657.1,247.8 659.4,248.5 661.7,248.7 664.0,248.6 666.4,249.1 668.7,248.9 671.0,249.1 673.3,249.1 675.6,249.1 677.9,249.1 680.2,249.2 682.6,249.2 684.9,249.2 687.2,248.9 689.5,249.2 691.8,249.3 694.1,249.3 696.4,249.3 698.7,249.3 701.1,249.3 703.4,249.3 705.7,249.3 708.0,249.4 710.3,249.1 712.6,249.3 714.9,249.4 717.3,249.4 719.6,249.5 721.9,249.5 724.2,249.5 726.5,249.5 728.8,249.5 731.1,249.4 733.4,249.3 735.8,249.6 738.1,249.6 740.4,249.7 742.7,249.6 745.0,249.7 747.3,249.7 749.6,248.9 752.0,246.7 754.3,245.7 756.6,248.4 758.9,248.5 761.2,245.8 763.5,244.0 765.8,246.3 768.1,247.9 770.5,249.2 772.8,248.3 775.1,249.4 777.4,249.4 779.7,249.4 782.0,249.2 784.3,248.6 786.6,248.3 789.0,246.6 791.3,248.7 793.6,245.6 795.9,245.6 798.2,244.2 800.5,247.3 802.8,248.7 805.2,249.3 807.5,248.9 809.8,247.0 812.1,246.4 814.4,248.0 816.7,249.1 819.0,249.1 821.3,249.2 823.7,249.3 826.0,248.8 828.3,249.3 830.6,249.3 832.9,249.4 835.2,249.6 837.5,249.3 839.9,247.6 842.2,246.8 844.5,249.0 846.8,248.8 849.1,248.9 851.4,248.7 853.7,248.1 856.0,246.7 858.4,246.2 860.7,246.5 863.0,247.2 865.3,244.4 867.6,247.6 869.9,248.4 872.2,248.5 874.6,249.2 876.9,249.2 879.2,248.8 881.5,248.9 883.8,249.0 886.1,249.0 888.4,249.0 890.7,249.0 893.1,248.6 895.4,248.5 897.7,249.0 900.0,249.0"/>
+<rect x="308" y="270" width="12" height="3" fill="#1f6feb"/>
+<text x="324" y="274" font-size="10" fill="#344054">phase B: email lookups</text>
+</svg>
+<h2>S6. Overhead on queries it can&#x27;t help</h2><p class='intro'>Fast queries autoindex can&#x27;t help, run with autoindex off and on in alternating order (4 round(s) of 30 s each, 2 clients; median TPS). If the two spreads overlap, the difference is noise, not overhead.</p>
+<table><tr><th>Query</th><th>TPS off (median)</th><th>TPS on (median)</th><th>Difference</th><th>Spread off</th><th>Spread on</th><th>Verdict</th></tr><tr><td>range filter on small table (rejected silently)</td><td>2115</td><td>2059</td><td>2.6%</td><td>2031-2126</td><td>2051-2065</td><td>no measurable difference (spreads overlap)</td></tr><tr><td>equality on small table (checked fully, skipped, writes a LOG line)</td><td>4342</td><td>4158</td><td>4.2%</td><td>4335-4381</td><td>4113-4190</td><td>autoindex on is 4.2% slower</td></tr></table>
+<h2>Environment</h2><table><tr><td>Date</td><td>2027-01-02 18:05</td></tr><tr><td>Mode</td><td>full</td></tr><tr><td>Machine</td><td>Darwin arm64, 10 CPUs</td></tr><tr><td>CPU</td><td>Apple M4</td></tr><tr><td>Memory</td><td>16.0 GB</td></tr><tr><td>PostgreSQL</td><td>PostgreSQL 18.7 on aarch64-apple-darwin27.3.0, compiled by Apple clang version 21.0.0 (clang-2100.3.34.2), 64-bit</td></tr><tr><td>setting shared_buffers</td><td>128MB</td></tr><tr><td>setting work_mem</td><td>4MB</td></tr><tr><td>setting max_parallel_workers_per_gather</td><td>0</td></tr><tr><td>setting jit</td><td>off</td></tr><tr><td>setting random_page_cost</td><td>4</td></tr><tr><td>setting synchronous_commit</td><td>on</td></tr><tr><td>setting enable_autoindex</td><td>off</td></tr><tr><td>pgbench clients / threads</td><td>4 / 2</td></tr><tr><td>AUTOINDEX_NAPTIME_MS</td><td>10000</td></tr><tr><td>AUTOINDEX_MIN_ROWS</td><td>10000</td></tr><tr><td>AUTOINDEX_MAX_SELECTIVITY</td><td>0.1</td></tr><tr><td>AUTOINDEX_DECAY_HALFLIFE_S</td><td>100</td></tr><tr><td>AUTOINDEX_CLEANUP_EVERY_S</td><td>30</td></tr><tr><td>AUTOINDEX_UNUSED_GRACE_S</td><td>120</td></tr><tr><td>AUTOINDEX_MAX_WRITES_PER_USE</td><td>1000</td></tr><tr><td>autoindex.h read from</td><td>/Users/antro/Documents/Important/codes/IITB_M.Tech/Sem1/Advanced_database/Project/postgres/autoindex-bench/../src/include/executor/autoindex.h</td></tr><tr><td>table ai_orders</td><td>5,000,040 rows, 98040 pages, 873 MB</td></tr><tr><td>table ai_small</td><td>5,000 rows, 34 pages, 312 kB</td></tr><tr><td>table ai_writes</td><td>1,000,000 rows, 16394 pages, 128 MB</td></tr></table>
+<p class='note'>Raw numbers: csv/ folder. pgbench logs: raw/. Autoindex log lines: server_log_autoindex.txt.</p>
+</body></html>

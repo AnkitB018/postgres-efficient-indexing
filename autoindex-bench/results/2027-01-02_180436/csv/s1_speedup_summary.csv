@@ -1,0 +1,3 @@
+column,query,runs,off_latency_ms,on_latency_after_index_ms,manual_latency_ms,speedup_off_vs_on,time_to_index_s,seq_scans_until_build,manual_index_build_s
+customer_id,customer_id = ?  (about 10 rows),3,798.563,0.12132483876483724,0.126,6582.023995497302,13.317507028579712,5,3.0109171867370605
+email,email = ?  (1 row),3,1009.221,0.07606073884226489,0.077,13141.707735352253,21.431684017181396,5,7.713901042938232

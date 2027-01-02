@@ -1,0 +1,26 @@
+item,value
+Date,2027-01-02 18:05
+Mode,full
+Machine,"Darwin arm64, 10 CPUs"
+CPU,Apple M4
+Memory,16.0 GB
+PostgreSQL,"PostgreSQL 18.7 on aarch64-apple-darwin27.3.0, compiled by Apple clang version 21.0.0 (clang-2100.3.34.2), 64-bit"
+setting shared_buffers,128MB
+setting work_mem,4MB
+setting max_parallel_workers_per_gather,0
+setting jit,off
+setting random_page_cost,4
+setting synchronous_commit,on
+setting enable_autoindex,off
+pgbench clients / threads,4 / 2
+AUTOINDEX_NAPTIME_MS,10000
+AUTOINDEX_MIN_ROWS,10000
+AUTOINDEX_MAX_SELECTIVITY,0.1
+AUTOINDEX_DECAY_HALFLIFE_S,100
+AUTOINDEX_CLEANUP_EVERY_S,30
+AUTOINDEX_UNUSED_GRACE_S,120
+AUTOINDEX_MAX_WRITES_PER_USE,1000
+autoindex.h read from,/Users/antro/Documents/Important/codes/IITB_M.Tech/Sem1/Advanced_database/Project/postgres/autoindex-bench/../src/include/executor/autoindex.h
+table ai_orders,"5,000,040 rows, 98040 pages, 873 MB"
+table ai_small,"5,000 rows, 34 pages, 312 kB"
+table ai_writes,"1,000,000 rows, 16394 pages, 128 MB"

@@ -1,0 +1,98 @@
+AUTOINDEX BENCHMARK REPORT
+==========================
+
+Run: 2027-01-02 18:57   Mode: full   Results: /Users/antro/Documents/Important/codes/IITB_M.Tech/Sem1/Advanced_database/Project/postgres/autoindex-bench/results/2027-01-02_180436
+
+S1. SPEEDUP ON REPEATED LOOKUPS
+Same pgbench workload (4 clients) three ways: autoindex off, autoindex on (it builds the index by itself), and a hand-made index. Mean latency per query; median of 3 run(s).
+
+Query                             Off (no index)  Autoindex (after build)  Manual index  Speedup  Time to index  Seq scans until build  Manual build time
+--------------------------------  --------------  -----------------------  ------------  -------  -------------  ---------------------  -----------------
+customer_id = ?  (about 10 rows)  799 ms          0.12 ms                  0.13 ms       6582x    13 s           5                      3.0 s            
+email = ?  (1 row)                1009 ms         0.08 ms                  0.08 ms       13142x   21 s           5                      7.7 s            
+
+S2. WHICH FILTERS GET AN INDEX
+15 queries on each filter with autoindex on, a wait of two worker rounds, then 5 more. Shows that the cost model builds only useful indexes. Times are medians.
+
+Filter                 Matches                  Expected                Index built?  Built after  Scans until build  Before   After    Speedup  Autoindex's last log message                                                             
+---------------------  -----------------------  ----------------------  ------------  -----------  -----------------  -------  -------  -------  -----------------------------------------------------------------------------------------
+ai_orders.email        1 row (unique)           build                   yes           18 s         5                  685 ms   0.44 ms  1568x    matches 0.00% of rows, index would save 160520; total 2380970 of 673909 needed (15 scans)
+ai_orders.customer_id  about 10 rows            build                   yes           22 s         5                  723 ms   0.32 ms  2258x    matches 0.00% of rows, index would save 160480; total 2376473 of 673909 needed (15 scans)
+ai_orders.region       1% of rows               build                   yes           36 s         9                  669 ms   6.00 ms  112x     matches 0.97% of rows, index would save 77333; total 1137886 of 673909 needed (15 scans) 
+ai_orders.category     5% of rows               build only if cheaper   yes           50 s         14                 690 ms   24.5 ms  28x      matches 4.96% of rows, index would save 50455; total 747881 of 673909 needed (15 scans)  
+ai_orders.status       25% of rows              skip (over 10%)         no            -            -                  885 ms   845 ms   -        skipped: filter matches 25.2% of rows                                                    
+ai_small.region        1% of a 5,000-row table  skip (table too small)  no            -            -                  0.53 ms  0.51 ms  -        skipped: table too small (5000 rows)                                                     
+
+S4. UNUSED INDEXES ARE REMOVED
+After S2 no more queries were run. Rule: drop when unused for 120 s (checked every 30 s), so the expected idle time is 120-160 s.
+
+Index on               Idle time before drop  Index age at drop  Worker's message                                                   
+---------------------  ---------------------  -----------------  -------------------------------------------------------------------
+ai_orders.email        137 s                  201 s              dropped index public.autoidx_16462_3: not used for over 120 seconds
+ai_orders.customer_id  137 s                  197 s              dropped index public.autoidx_16462_2: not used for over 120 seconds
+ai_orders.region       137 s                  184 s              dropped index public.autoidx_16462_4: not used for over 120 seconds
+ai_orders.category     137 s                  170 s              dropped index public.autoidx_16462_5: not used for over 120 seconds
+
+S3. WRITE-HEAVY TABLE
+An autoindex is built on ai_writes.email, then 240 s of inserts (100 rows per transaction, 2 clients) with one indexed lookup every 5 s. Rule: drop when writes exceed 1000 per index use, after a 120 s grace period. Rows/s are medians over the seconds that had inserts; seconds where the disk stalled (zero inserts, e.g. during a checkpoint) are counted separately.
+
+Measure                                                Value                                                                                    
+-----------------------------------------------------  -----------------------------------------------------------------------------------------
+Index built after                                      11 s (39 lookups)                                                                        
+Index dropped after (age)                              140 s                                                                                    
+Inserted rows/s with the index (median)                62200                                                                                    
+Inserted rows/s after the drop (median)                174200                                                                                   
+Insert speed gained by dropping                        +180.1%                                                                                  
+Seconds with zero inserts (disk stalls), with / after  0 / 94 (left out of the medians)                                                         
+Worker's message                                       dropped index public.autoidx_16483_2: 9629400 writes to the table but only 30 index scans
+
+S5. THE WORKLOAD SHIFTS
+Queries on customer_id first, then only on email. Autoindex should follow the workload: build for email, and drop the now unused customer_id index.
+
+Event                                 Time             
+------------------------------------  -----------------
+customer_id index created             13 s             
+workload switched to email lookups    120 s            
+email index created                   134 s            
+customer_id index dropped (unused)    254 s            
+phase A latency before / after index  793 ms / 0.11 ms 
+phase B latency before / after index  1134 ms / 0.07 ms
+
+S6. OVERHEAD
+Fast queries autoindex can't help, run with autoindex off and on in alternating order (4 round(s) of 30 s each, 2 clients; median TPS). If the two spreads overlap, the difference is noise, not overhead.
+
+Query                                                                TPS off (median)  TPS on (median)  Difference  Spread off  Spread on  Verdict                                   
+-------------------------------------------------------------------  ----------------  ---------------  ----------  ----------  ---------  ------------------------------------------
+range filter on small table (rejected silently)                      2115              2059             2.6%        2031-2126   2051-2065  no measurable difference (spreads overlap)
+equality on small table (checked fully, skipped, writes a LOG line)  4342              4158             4.2%        4335-4381   4113-4190  autoindex on is 4.2% slower               
+
+ENVIRONMENT
+Item                                     Value                                                                                                                                         
+---------------------------------------  ----------------------------------------------------------------------------------------------------------------------------------------------
+Date                                     2027-01-02 18:05                                                                                                                              
+Mode                                     full                                                                                                                                          
+Machine                                  Darwin arm64, 10 CPUs                                                                                                                         
+CPU                                      Apple M4                                                                                                                                      
+Memory                                   16.0 GB                                                                                                                                       
+PostgreSQL                               PostgreSQL 18.7 on aarch64-apple-darwin27.3.0, compiled by Apple clang version 21.0.0 (clang-2100.3.34.2), 64-bit                             
+setting shared_buffers                   128MB                                                                                                                                         
+setting work_mem                         4MB                                                                                                                                           
+setting max_parallel_workers_per_gather  0                                                                                                                                             
+setting jit                              off                                                                                                                                           
+setting random_page_cost                 4                                                                                                                                             
+setting synchronous_commit               on                                                                                                                                            
+setting enable_autoindex                 off                                                                                                                                           
+pgbench clients / threads                4 / 2                                                                                                                                         
+AUTOINDEX_NAPTIME_MS                     10000                                                                                                                                         
+AUTOINDEX_MIN_ROWS                       10000                                                                                                                                         
+AUTOINDEX_MAX_SELECTIVITY                0.1                                                                                                                                           
+AUTOINDEX_DECAY_HALFLIFE_S               100                                                                                                                                           
+AUTOINDEX_CLEANUP_EVERY_S                30                                                                                                                                            
+AUTOINDEX_UNUSED_GRACE_S                 120                                                                                                                                           
+AUTOINDEX_MAX_WRITES_PER_USE             1000                                                                                                                                          
+autoindex.h read from                    /Users/antro/Documents/Important/codes/IITB_M.Tech/Sem1/Advanced_database/Project/postgres/autoindex-bench/../src/include/executor/autoindex.h
+table ai_orders                          5,000,040 rows, 98040 pages, 873 MB                                                                                                           
+table ai_small                           5,000 rows, 34 pages, 312 kB                                                                                                                  
+table ai_writes                          1,000,000 rows, 16394 pages, 128 MB                                                                                                           
+
+Files: csv/ (all numbers), charts/ (SVG), raw/ (pgbench logs), server_log_autoindex.txt

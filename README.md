@@ -53,7 +53,30 @@ Watch the decisions with `tail -f $HOME/pgdata_18/server.log` (lines start with 
 
 ## Results
 
-*Benchmark coming soon.*
+Benchmarked on an Apple M4 (16 GB) with a 5-million-row table (873 MB), 4 concurrent clients, parallel
+scans off. Each case compares autoindex **off**, **on**, and a **hand-made index**; median of 3 runs.
+Full report and charts: [`autoindex-bench/`](autoindex-bench/).
+
+| Lookup | Without index | With autoindex | Hand-made index | Index appeared after | Speedup(Without index vs autoindex)
+|---|---|---|---|---|---|
+| `customer_id = ?` (~10 rows) | 799 ms | 0.12 ms | 0.13 ms | 5 scans (13 s) | 6582x
+| `email = ?` (1 row) | 1,009 ms | 0.08 ms | 0.08 ms | 5 scans (21 s) | 13142x
+
+- **As fast as a hand-made index, with no one creating it.** Repeated lookups went from about a second to
+  under a millisecond, and the index appeared after just 5 slow queries.
+- **It only builds indexes that pay off.** Filters matching 1 row, 10 rows, 1% and 5% of the table got
+  indexes. The less selective the filter, the more scans it took to earn one (5, 5, 9 and 14). Filters
+  matching 25% of rows and tiny tables were correctly skipped.
+- **It cleans up.** Unused indexes were dropped 137 s after their last use. On a table receiving
+  9.6 million inserts against only 30 index lookups, the index was dropped and insert throughput rose
+  from 62,200 to 174,200 rows/s (2.8×).
+- **It follows the workload.** When queries switched from `customer_id` to `email`, a new index appeared
+  14 s later, and the now unused one was removed once its grace period had passed.
+- **Low overhead.** No measurable cost on queries it rejects early. The worst case, a fast query on a
+  small table that is fully checked and logged, was 4.2% slower, mostly from writing a log line per query.
+
+Timings use the test settings in `autoindex.h` (worker every 10 s, 2-minute grace period). Reproduce with
+`python3 autoindex-bench/run_benchmark.py`. Read the README file in autoindex-bench folder for more info to run benchmarks.
 
 ## How it works
 

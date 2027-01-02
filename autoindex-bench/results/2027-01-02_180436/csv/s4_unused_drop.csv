@@ -1,0 +1,5 @@
+table,column,created_at_s,last_used_at_s,dropped_at_s,idle_time_before_drop_s,index_age_at_drop_s,worker_log_line
+ai_orders,email,18.32629108428955,82.24962115287781,219.46723008155823,137.21760892868042,201.14093899726868,dropped index public.autoidx_16462_3: not used for over 120 seconds
+ai_orders,customer_id,22.40867304801941,82.26799702644348,219.46723008155823,137.19923305511475,197.05855703353882,dropped index public.autoidx_16462_2: not used for over 120 seconds
+ai_orders,region,35.602489948272705,82.31155395507812,219.46723008155823,137.1556761264801,183.86474013328552,dropped index public.autoidx_16462_4: not used for over 120 seconds
+ai_orders,category,49.82444906234741,82.44371700286865,219.46723008155823,137.02351307868958,169.64278101921082,dropped index public.autoidx_16462_5: not used for over 120 seconds

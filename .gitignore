@@ -47,3 +47,9 @@ logfile
 gmake.out
 gmake_install.out
 logfile
+
+# pgbench logs: large, not needed
+autoindex-bench/results/*/raw/
+
+# Python cache
+__pycache__/
